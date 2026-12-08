@@ -61,6 +61,7 @@
   const SLIM = 'Para perfil bajo';
   const REFN = 'Altura de referencia de la variante regular; confirmamos en tu pedido.';
   const BIGN = 'Para llantas altas; no en llanta baja.';
+  const BIGREF = BIGN + ' Altura de referencia; confirmamos en tu pedido.';
   const PRODUCTOS = [
     A(13, 'Blanca', 'b', 4.4, 1090, '', 'Blanca'),
     A(14, 'Blanca', 'b', 4.4, 1090, '', 'Blanca'),
@@ -70,15 +71,11 @@
     A(14, 'Big Face · 3 pulg.', 'b', 7.6, 1690, BIGN, 'Big Face'),
     A(15, 'Slim', 'b', 2.7, 1090, SLIM, 'Slim'),
     A(15, 'Regular blanca', 'b', 4.4, 1090, '', 'Blanca'),
-    A(15, 'Negra con blanca', 'nb', 4.4, 1190, REFN, 'Bicolor', true),
-    A(15, 'Negra con roja', 'nr', 4.4, 1190, REFN, 'Bicolor', true),
-    A(15, 'Blanca con roja', 'br', 4.4, 1190, REFN, 'Bicolor', true),
     A(15, 'Especial', 'b', 5.5, 1290, 'Muy usada en VW Sedán.', 'Especial'),
     A(15, 'Big Face', 'b', 7.6, 1690, BIGN, 'Big Face'),
     A(16, 'Slim', 'b', 2.7, 1190, SLIM, 'Slim'),
     A(16, 'Regular blanca', 'b', 4.8, 1390, '', 'Blanca'),
-    A(16, 'Negra con blanca', 'nb', 4.8, 1390, REFN, 'Bicolor', true),
-    A(16, 'Big Face', 'b', 7.6, 1690, BIGN, 'Big Face'),
+    A(16, 'Big Face', 'b', 7.6, 1690, BIGREF, 'Big Face', true),
     A(17, 'Slim', 'b', 2, 1190, SLIM, 'Slim'),
     A(17, 'Regular blanca', 'b', 3.5, 1390, 'Solo en blanco.', 'Blanca'),
     A(18, 'Blanca', 'b', 3, 1390, 'Solo en blanco.', 'Blanca'),
@@ -87,18 +84,25 @@
     M(12, 'Blanca', 2.5, '', 'Blanca'),
     M(13, 'Slim', 2.5, SLIM, 'Slim'),
     M(14, 'Slim', 2.5, SLIM, 'Slim'),
-    M(15, 'Blanca', null, 'Se pide mucho atrás.', 'Blanca'),
-    M(16, 'Slim', 2.7, 'Suele pedirse adelante (orientativo).', 'Slim'),
+    M(15, 'Blanca', null, 'Dinos la medida completa, el perfil y si es delantera o trasera.', 'Blanca'),
+    M(16, 'Slim', 2.7, SLIM, 'Slim'),
     M(16, 'Regular · ≈2 pulg.', 4.8, '', 'Blanca'),
-    M(17, 'Slim', 2, 'Suele pedirse adelante (orientativo).', 'Slim'),
+    M(17, 'Slim', 2, SLIM, 'Slim'),
     M(17, 'Regular', 3.5, '', 'Blanca'),
-    M(18, 'Blanca', 3, 'Rueda delantera (orientativo). Solo en blanco.', 'Blanca'),
-    M(19, 'Blanca', 3, 'Rueda delantera (orientativo). Solo en blanco.', 'Blanca'),
-    M(21, 'Blanca', 3, 'Rueda delantera (orientativo). Consulta disponibilidad.', 'Blanca'),
+    M(18, 'Blanca', 3, 'Solo en blanco.', 'Blanca'),
+    M(19, 'Blanca', 3, 'Solo en blanco.', 'Blanca'),
+    M(21, 'Blanca', 3, 'Solo en blanco. Consulta disponibilidad.', 'Blanca'),
     { t: 'motocoche', r: 8, v: 'Especial', c: 'b', h: null, p: 990, n: 'Altura por confirmar contigo.', cat: 'Especial' },
     { t: 'motocoche', r: 10, v: 'Especial', c: 'b', h: null, p: 990, n: 'Altura por confirmar contigo.', cat: 'Especial' }
   ];
-  const TIPO = { moto: 'motocicleta', auto: 'auto o pickup', motocoche: 'motocoche' };
+  /* PENDIENTES DE CONFIRMAR con el cliente (brief del 08/12/2026, §13 y §15): NO se muestran.
+     Cuando confirme variante, altura y existencia, mover cada línea a PRODUCTOS.
+     A(15, 'Negra con blanca', 'nb', 4.4, 1190, REFN, 'Bicolor', true)
+     A(15, 'Negra con roja',   'nr', 4.4, 1190, REFN, 'Bicolor', true)
+     A(15, 'Blanca con roja',  'br', 4.4, 1190, REFN, 'Bicolor', true)
+     A(16, 'Negra con blanca', 'nb', 4.8, 1390, REFN, 'Bicolor', true)
+     (R13 bicolor ya estaba fuera: tarifa y existencia sin confirmar.) */
+  const TIPO = { moto: 'motocicleta', auto: 'auto', motocoche: 'motocoche' };
   const COL = { b: '#FFFFFF', n: '#3a3d45', r: '#D4111B' };
 
   /* ---------- Generadores SVG ---------- */
@@ -311,7 +315,6 @@
 
   /* ---------- Cifras animadas ---------- */
   safe(function () {
-    const med = $('#statMed'); if (med) med.setAttribute('data-count', String(PRODUCTOS.length));
     $$('.stat').forEach((st) => {
       const n = $('[data-count]', st); if (!n) return;
       const target = parseInt(n.getAttribute('data-count'), 10), suf = n.getAttribute('data-suffix') || '';
@@ -339,8 +342,8 @@
   safe(function () {
     $$('[data-wheel]').forEach((w) => {
       const k = w.getAttribute('data-wheel');
-      w.innerHTML = bigWheel(k === 'moto' ? 30 : (k === 'auto' ? 96 : 74), k === 'auto' ? 24 : 32);
-      if (k === 'moto' || k === 'auto') panelWheels.push({ el: w.firstChild, dir: k === 'moto' ? 1 : -1, panel: w.closest('.panel') });
+      w.innerHTML = bigWheel(k === 'moto' ? 30 : (k === 'auto' ? 96 : (k === 'motocoche' ? 56 : 74)), k === 'auto' ? 24 : 32);
+      if (k === 'moto' || k === 'auto' || k === 'motocoche') panelWheels.push({ el: w.firstChild, dir: k === 'auto' ? -1 : 1, panel: w.closest('.panel') });
       if (k === 'spin') w.firstChild.style.overflow = 'visible';
     });
     const panels = $$('.panel');
@@ -439,7 +442,7 @@
         pendT = null; pendRun = null;
       };
       function e0() { return typeof Element.prototype.animate === 'function'; }
-      count.textContent = 'Mostrando ' + show.size + ' de ' + PRODUCTOS.length + ' variantes';
+      count.textContent = 'Mostrando ' + show.size + (show.size === 1 ? ' variante' : ' variantes');
       empty.hidden = show.size > 0;
       if (animate && !reduced && leaving.length && e0()) {
         leaving.forEach((e) => anims.push(e.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], { duration: 180, fill: 'forwards' })));
@@ -476,129 +479,10 @@
     ind.style.transition = 'none'; moveInd(); void ind.offsetWidth; ind.style.transition = '';
   });
 
-  /* ---------- S7: combinador ---------- */
-  safe(function () {
-    const veh = $('#cVeh'); if (!veh) return;
-    const sF = $('#cFront'), sR = $('#cRear'), one = $('#cOne'), oneW = $('#cOneWrap');
-    const wF = $('#cwF'), wR = $('#cwR'), priceEl = $('#cPrice'), noteEl = $('#cNote'), cta = $('#cCta');
-    const DEF = { moto: [4, 5], auto: [13, 14], motocoche: [0, 1] };
-    let list = [], curPrice = 1390;
-    const label = (p) => 'R' + p.r + ' ' + p.v + (p.h ? ' · ' + p.h + ' cm' : '');
-    function mount(el, id, p) { const t = document.createElement('div'); t.innerHTML = wheelSVG(p, { id }); el.replaceWith(t.firstChild); return $('#' + id); }
-    let svgF = mount(wF, 'cwF', PRODUCTOS[0]), svgR = mount(wR, 'cwR', PRODUCTOS[0]);
-    svgF._w = svgR._w = PRODUCTOS[0].h * 3.6;
-    function paint(svg, p, animate) {
-      const toW = p.h ? p.h * 3.6 : 15.8, fromW = svg._w || toW;
-      const O = $('.rO', svg), I = $('.rI', svg);
-      const c0 = COL[p.c.charAt(0)], c1 = COL[p.c.charAt(1) || p.c.charAt(0)];
-      O.setAttribute('stroke', c0); I.setAttribute('stroke', c1);
-      [O, I].forEach((c) => { if (p.h) c.removeAttribute('stroke-dasharray'); else c.setAttribute('stroke-dasharray', '4 4'); });
-      const apply = (w) => {
-        const g = bandGeom(w);
-        O.setAttribute('r', g.ro.toFixed(2)); O.setAttribute('stroke-width', g.sw.toFixed(2));
-        I.setAttribute('r', g.ri.toFixed(2)); I.setAttribute('stroke-width', g.sw.toFixed(2));
-      };
-      svg._w = toW;
-      if (!animate || reduced) { apply(toW); return; }
-      const t0 = performance.now(); svg._tw = t0;
-      (function step(now) {
-        if (svg._tw !== t0) return;
-        const k = ease(clamp((now - t0) / 600));
-        apply(fromW + (toW - fromW) * k);
-        if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    }
-    function fill(sel, sel0) {
-      sel.innerHTML = list.map((p, i) => '<option value="' + i + '">' + label(p) + '</option>').join('');
-      sel.value = String(sel0);
-    }
-    function setPrice(val, animate) {
-      const from = curPrice;
-      if (val == null) { priceEl.innerHTML = 'Consúltalo'; curPrice = 0; return; }
-      const show = (n) => { priceEl.innerHTML = '$' + fmt(Math.round(n)) + ' <small>MXN</small>'; };
-      curPrice = val;
-      if (!animate || reduced || !from) { show(val); return; }
-      const t0 = performance.now();
-      (function step(now) {
-        if (curPrice !== val) return;
-        const k = ease(clamp((now - t0) / 500));
-        show(from + (val - from) * k);
-        if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    }
-    function refresh(animate) {
-      const t = veh.value, f = list[+sF.value], r = list[+sR.value];
-      const isOne = t === 'moto' && one.checked;
-      oneW.hidden = t !== 'moto';
-      sR.disabled = isOne;
-      svgR.style.opacity = isOne ? '.3' : '1';
-      paint(svgF, f, animate); paint(svgR, isOne ? f : r, animate);
-      let price, note;
-      if (t === 'moto') { price = isOne ? 690 : 1390; note = isOne ? 'Par de 2 piezas para una llanta.' : 'Juego de 4 piezas, aunque las medidas sean distintas.'; }
-      else if (t === 'auto') { price = Math.max(f.p, r.p); note = 'Juego de 4 piezas · se cobra la variante de mayor precio.'; }
-      else { price = 990; note = 'R8 y R10 especiales: juego de 4 piezas. El precio de 2 piezas se consulta.'; }
-      setPrice(price, animate); noteEl.textContent = note;
-      const msg = isOne
-        ? 'Hola, quiero un par de corbatas (2 piezas) para mi ' + TIPO[t] + ': ' + label(f) + ' (estimado $' + fmt(price) + '). ¿Me confirmas compatibilidad y existencias?'
-        : 'Hola, quiero armar un juego para mi ' + TIPO[t] + ': delantera ' + label(f) + ', trasera ' + label(r) + ' (estimado $' + fmt(price) + '). ¿Me confirmas compatibilidad y existencias?';
-      cta.setAttribute('data-wa-msg', msg); bindWa(cta.parentNode);
-    }
-    function loadType(initial) {
-      const t = veh.value;
-      list = PRODUCTOS.filter((p) => p.t === t);
-      const d = DEF[t]; fill(sF, d[0]); fill(sR, d[1]);
-      if (t !== 'moto') one.checked = false;
-      refresh(!initial);
-    }
-    veh.addEventListener('change', () => loadType(false));
-    sF.addEventListener('change', () => refresh(true));
-    sR.addEventListener('change', () => refresh(true));
-    one.addEventListener('change', () => refresh(true));
-    loadType(true);
-  });
-
-  /* ---------- S8: foto, sello, comunidad ---------- */
+  /* ---------- S8: foto y sello ---------- */
   safe(function () {
     const t = $('.seal text');
     if (t) { t.setAttribute('textLength', String(Math.round(2 * Math.PI * 78 * 0.985))); t.setAttribute('lengthAdjust', 'spacing'); }
-  });
-
-  /* ---------- S9: bento ---------- */
-  safe(function () {
-    if (!fine) return;
-    $$('.bc').forEach((c) => {
-      c.addEventListener('pointermove', (e) => {
-        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-        c.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-(y - 0.5) * 10).toFixed(2) + 'deg');
-      });
-      c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
-    });
-  });
-
-  /* ---------- S11: cuidados (scroll horizontal) ---------- */
-  const hs = $('#hs'), hsTrack = $('#hsTrack');
-  let hsOver = 0;
-  function hsSetup() {
-    if (!hs || !hsTrack) return;
-    const pin = window.innerWidth >= 1024 && !reduced;
-    hs.classList.toggle('pinned', pin);
-    if (pin) {
-      hsTrack.style.transform = '';
-      hsOver = Math.max(0, hsTrack.scrollWidth + 80 - window.innerWidth);
-      hs.style.setProperty('--hh', Math.round(hsOver + window.innerHeight) + 'px');
-    } else { hs.style.removeProperty('--hh'); hs.style.removeProperty('--tx'); hsOver = 0; }
-  }
-  safe(function () {
-    hsSetup();
-    window.addEventListener('resize', hsSetup, { passive: true });
-    window.addEventListener('load', hsSetup);
-    const view = $('.hs-view'), dots = $$('#hsDots i');
-    if (view) view.addEventListener('scroll', () => {
-      const max = view.scrollWidth - view.clientWidth; if (max <= 0) return;
-      const idx = Math.round(view.scrollLeft / max * (dots.length - 1));
-      dots.forEach((d, i) => d.classList.toggle('on', i === idx));
-    }, { passive: true });
   });
 
   /* ---------- FAQ animado ---------- */
@@ -750,20 +634,13 @@
         n.style.transform = 'translate3d(0,' + ((r.top + r.height / 2 - vh / 2) * parseFloat(n.getAttribute('data-par'))).toFixed(1) + 'px,0)';
       });
     });
-    safe(function () {
-      if (!hs || !hs.classList.contains('pinned')) return;
-      const r = hs.getBoundingClientRect();
-      const total = hs.offsetHeight - vh;
-      const p = total > 0 ? clamp(-r.top / total) : 0;
-      hs.style.setProperty('--tx', (-p * hsOver).toFixed(1) + 'px');
-    });
     geoReveal();
   }
   let ticking = false;
   function req() { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }
   window.addEventListener('scroll', req, { passive: true });
-  window.addEventListener('resize', () => { hsSetup(); req(); }, { passive: true });
-  window.addEventListener('load', () => { hsSetup(); req(); setTimeout(geoReveal, 300); });
+  window.addEventListener('resize', req, { passive: true });
+  window.addEventListener('load', () => { req(); setTimeout(geoReveal, 300); });
   onScroll();
 
   /* ---------- Bucle: velocidad de scroll → giro y cinta ---------- */
